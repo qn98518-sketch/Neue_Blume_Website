@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Product | Neue Blume</title>
+    <link rel="icon" type="image/svg+xml" href="images/mark.svg">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- BOOTSTRAP: CSS + Icons (CDN) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="products">
+    <div id="site-header"></div>
+
+    <!-- JS sẽ chèn chi tiết sản phẩm vào đây -->
+    <main class="container-xxl section" id="product-detail"></main>
+
+    <div id="site-footer"></div>
+
+    <!-- BOOTSTRAP: JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/db.js"></script>
+    <script src="js/layout.js"></script>
+
+    <!-- <script>
+        /* ===== CODE RIÊNG CỦA TRANG CHI TIẾT SẢN PHẨM ===== */
+        const box = document.getElementById('product-detail');
+
+        // Lấy id từ URL (product.html?id=3) rồi tìm sản phẩm tương ứng
+        const id = Number(getParam('id'));
+        const p = load('nb_products', []).find(function (item) { return item.id === id; });
+
+        if (!p) {
+            box.innerHTML = emptyHTML('Product not found.', 'It may have been removed.', 'Back to shop', 'products.html');
+        } else {
+            document.title = p.name + ' | Neue Blume';
+            const soldOut = p.stock === 0;
+
+            /* BOOTSTRAP: row = hàng, col-md-6 = mỗi cột nửa chiều rộng (điện thoại thì xếp chồng).
+               input-group = gắn ô nhập số lượng và nút lại thành 1 khối. */
+            box.innerHTML =
+                '<div class="row g-5">' +
+                  '<div class="col-md-6"><div class="product-image">' + productImageHTML(p) + '</div></div>' +
+                  '<div class="col-md-6">' +
+                    '<p class="eyebrow">' + esc(p.category) + '</p>' +
+                    '<h1 class="mb-3" style="font-size:2.8rem">' + esc(p.name) + '</h1>' +
+                    '<p class="fs-4">' + money(p.price) + '</p>' +
+                    '<p>' + esc(p.description) + '</p>' +
+                    '<p class="muted-small">' + (soldOut ? 'Sold out' : p.stock + ' in stock') + '</p>' +
+                    '<div id="msg"></div>' +
+                    '<div class="input-group mt-3" style="max-width:320px">' +
+                      '<input type="number" id="qty" class="form-control" value="1" min="1" max="' + p.stock + '"' + (soldOut ? ' disabled' : '') + '>' +
+                      '<button class="btn btn-dark" id="add-btn"' + (soldOut ? ' disabled' : '') + '>Add to bag</button>' +
+                    '</div>' +
+                  '</div>' +
+                '</div>';
+
+            // Bấm "Add to bag"
+            document.getElementById('add-btn').addEventListener('click', function () {
+                const qty = Number(document.getElementById('qty').value);
+                const msg = document.getElementById('msg');
+
+                if (!qty || qty < 1) { msg.innerHTML = alertHTML('danger', 'Please enter a valid quantity.'); return; }
+
+                // Số lượng trong giỏ + số muốn thêm không được vượt tồn kho
+                const inCart = getCart().find(function (i) { return i.productId === p.id; });
+                const total = qty + (inCart ? inCart.qty : 0);
+                if (total > p.stock) { msg.innerHTML = alertHTML('danger', 'Not enough stock. Only ' + p.stock + ' available.'); return; }
+
+                addToCart(p.id, qty);
+                updateCartCount();                       // cập nhật số trên biểu tượng giỏ
+                msg.innerHTML = alertHTML('success', 'Added to your bag.');
+            });
+        }
+    </script> -->
+
+    <script>
+        const box = document.getElementById('product-detail');
+
+        // Lấy id từ URL (product.html?id=3)
+        const id = Number(getParam('id'));
+
+        async function init() {
+            let p;
+            try {
+                // Hỏi MySQL (qua PHP) đúng 1 sản phẩm theo id
+                p = await api('api/product.php?id=' + id);
+            } catch (error) {
+                // 404 (không có sản phẩm) hoặc lỗi server đều rơi vào đây
+                console.error(error);
+                box.innerHTML = emptyHTML('Product not found.', 'It may have been removed.', 'Back to shop', 'products.html');
+                return;
+            }
+            showProduct(p);
+        }
+
+        // Vẽ trang chi tiết (giữ nguyên như bản localStorage)
+        function showProduct(p) {
+            document.title = p.name + ' | Neue Blume';
+            const soldOut = p.stock === 0;
+
+            box.innerHTML =
+                '<div class="row g-5">' +
+                '<div class="col-md-6"><div class="product-image">' + productImageHTML(p) + '</div></div>' +
+                '<div class="col-md-6">' +
+                    '<p class="eyebrow">' + esc(p.category) + '</p>' +
+                    '<h1 class="mb-3" style="font-size:2.8rem">' + esc(p.name) + '</h1>' +
+                    '<p class="fs-4">' + money(p.price) + '</p>' +
+                    '<p>' + esc(p.description) + '</p>' +
+                    '<p class="muted-small">' + (soldOut ? 'Sold out' : p.stock + ' in stock') + '</p>' +
+                    '<div id="msg"></div>' +
+                    '<div class="input-group mt-3" style="max-width:320px">' +
+                    '<input type="number" id="qty" class="form-control" value="1" min="1" max="' + p.stock + '"' + (soldOut ? ' disabled' : '') + '>' +
+                    '<button class="btn btn-dark" id="add-btn"' + (soldOut ? ' disabled' : '') + '>Add to bag</button>' +
+                    '</div>' +
+                '</div>' +
+                '</div>';
+
+            // document.getElementById('add-btn').addEventListener('click', function () {
+            //     const qty = Number(document.getElementById('qty').value);
+            //     const msg = document.getElementById('msg');
+
+            //     if (!qty || qty < 1) { msg.innerHTML = alertHTML('danger', 'Please enter a valid quantity.'); return; }
+
+            //     const inCart = getCart().find(function (i) { return i.productId === p.id; });
+            //     const total = qty + (inCart ? inCart.qty : 0);
+            //     if (total > p.stock) { msg.innerHTML = alertHTML('danger', 'Not enough stock. Only ' + p.stock + ' available.'); return; }
+
+            //     addToCart(p.id, qty);     // giỏ hàng tạm thời vẫn lưu localStorage (bước sau sẽ chuyển)
+            //     updateCartCount();
+            //     msg.innerHTML = alertHTML('success', 'Added to your bag.');
+            // });
+
+            document.getElementById('add-btn').addEventListener('click', async function () {
+                const qty = Number(document.getElementById('qty').value);
+                const msg = document.getElementById('msg');
+
+                if (!qty || qty < 1) { msg.innerHTML = alertHTML('danger', 'Please enter a valid quantity.'); return; }
+
+                // Giỏ hàng gắn với tài khoản -> chưa đăng nhập thì chuyển sang trang login,
+                // đăng nhập xong sẽ quay lại đúng sản phẩm này (?next=...)
+                const user = await getCurrentUser();
+                if (!user) {
+                    location.href = 'login.html?next=' + encodeURIComponent('product.html?id=' + p.id);
+                    return;
+                }
+
+                // Gửi lên server: server kiểm tra tồn kho (gồm cả số lượng đã có trong giỏ) rồi lưu vào MySQL
+                const result = await addToCart(p.id, qty);
+                if (!result.ok) { msg.innerHTML = alertHTML('danger', result.error); return; }
+
+                updateCartCount();                       // cập nhật số trên biểu tượng giỏ
+                msg.innerHTML = alertHTML('success', 'Added to your bag.');
+            });
+        }
+
+        init();
+    </script>
+</body>
+</html>

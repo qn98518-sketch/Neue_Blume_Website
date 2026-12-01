@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin | Neue Blume</title>
+    <link rel="icon" type="image/svg+xml" href="images/mark.svg">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- BOOTSTRAP: CSS + Icons (CDN) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="admin">
+
+    <!-- ===== THANH TRÊN CÙNG CỦA ADMIN (trang admin không dùng layout.js) ===== -->
+    <div class="admin-bar">
+        <!-- BOOTSTRAP: container-xxl + d-flex justify-content-between align-items-center = 2 đầu thanh, căn giữa theo chiều dọc -->
+        <div class="container-xxl d-flex justify-content-between align-items-center">
+            <strong class="serif fs-5">Neue Blume · Admin</strong>
+            <div>
+                <span id="admin-name" class="muted-small text-white-50"></span>
+                <a href="index.html">View store</a>
+                <a href="#" id="logout-btn">Sign out</a>
+            </div>
+        </div>
+    </div>
+
+    <main class="container-xxl py-4">
+
+        <!-- ===== Ô THỐNG KÊ =====
+             BOOTSTRAP: row g-3 + col-6 col-md-3 = 4 ô/hàng trên máy tính, 2 ô/hàng trên điện thoại -->
+        <div class="row g-3 mb-4" id="stats"></div>
+
+        <!-- ===== CÁC TAB =====
+             BOOTSTRAP (tabs): nav nav-tabs + data-bs-toggle="tab" + data-bs-target="#id"
+             -> bấm tab nào thì hiện khung (tab-pane) có id tương ứng. Không cần viết JS. -->
+        <ul class="nav nav-tabs mb-4">
+            <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-products">Products</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-users">Users</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-posts">Blog posts</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-comments">Comments</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-orders">Orders</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-messages">Messages <span class="badge text-bg-dark" id="msg-badge" hidden></span></button></li>
+        </ul>
+
+        <div class="tab-content">
+
+            <!-- ----- TAB 1: SẢN PHẨM ----- -->
+            <div class="tab-pane fade show active" id="tab-products">
+                <div class="d-flex justify-content-between mb-3">
+                    <h2 class="fs-3">Products</h2>
+                    <button class="btn btn-dark btn-sm" data-action="add-product">+ Add product</button>
+                </div>
+                <!-- BOOTSTRAP: table-responsive (cuộn ngang trên điện thoại) + table -->
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead><tr><th>ID</th><th>Image</th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th></th></tr></thead>
+                        <tbody id="product-rows"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ----- TAB 2: NGƯỜI DÙNG ----- -->
+            <div class="tab-pane fade" id="tab-users">
+                <h2 class="fs-3 mb-3">Users</h2>
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th></th></tr></thead>
+                        <tbody id="user-rows"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ----- TAB 3: BLOG ----- -->
+            <div class="tab-pane fade" id="tab-posts">
+                <div class="d-flex justify-content-between mb-3">
+                    <h2 class="fs-3">Blog posts</h2>
+                    <button class="btn btn-dark btn-sm" data-action="add-post">+ New post</button>
+                </div>
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead><tr><th>ID</th><th>Title</th><th>Date</th><th></th></tr></thead>
+                        <tbody id="post-rows"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ----- TAB 4: BÌNH LUẬN ----- -->
+            <div class="tab-pane fade" id="tab-comments">
+                <h2 class="fs-3 mb-3">Comments</h2>
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead><tr><th>ID</th><th>Post</th><th>User</th><th>Comment</th><th>Date</th><th></th></tr></thead>
+                        <tbody id="comment-rows"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ----- TAB 5: ĐƠN HÀNG ----- -->
+            <div class="tab-pane fade" id="tab-orders">
+                <h2 class="fs-3 mb-3">Orders</h2>
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead><tr><th>ID</th><th>Customer</th><th>Items</th><th>Total</th><th>Date</th><th>Status</th></tr></thead>
+                        <tbody id="order-rows"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ----- TAB 6: TIN NHẮN LIÊN HỆ ----- -->
+            <div class="tab-pane fade" id="tab-messages">
+                <h2 class="fs-3 mb-3">Contact messages</h2>
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead><tr><th>ID</th><th>From</th><th>Subject / message</th><th>Date</th><th></th></tr></thead>
+                        <tbody id="message-rows"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ===== HỘP THOẠI (MODAL) THÊM / SỬA SẢN PHẨM =====
+         BOOTSTRAP (modal): modal fade = hộp thoại bật lên giữa màn hình, nền mờ.
+         JS mở bằng: new bootstrap.Modal(element).show() (xem admin.js). -->
+    <div class="modal fade" id="productModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form id="product-form">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="product-modal-title">Product</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div id="product-msg"></div>
+                        <input type="hidden" id="p-id">   <!-- trống = thêm mới, có số = đang sửa -->
+                        <div class="mb-3"><label class="form-label" for="p-name">Name</label><input class="form-control" id="p-name"></div>
+                        <!-- BOOTSTRAP: row + col-6 = 2 ô cạnh nhau -->
+                        <div class="row">
+                            <div class="col-6 mb-3"><label class="form-label" for="p-price">Price (₫)</label><input type="number" class="form-control" id="p-price" min="0"></div>
+                            <div class="col-6 mb-3"><label class="form-label" for="p-stock">Stock</label><input type="number" class="form-control" id="p-stock" min="0"></div>
+                        </div>
+                        <div class="mb-3"><label class="form-label" for="p-category">Category</label><select class="form-select" id="p-category"></select></div>
+                        <div class="mb-3">
+                            <label class="form-label" for="p-image">Image (JPG, PNG or WEBP, max 2MB)</label>
+                            <!-- BOOTSTRAP: form-control cũng dùng được cho ô chọn file -->
+                            <input type="file" class="form-control" id="p-image" accept="image/jpeg,image/png,image/webp">
+                            <div id="p-image-current" class="muted-small mt-2"></div>
+                        </div>
+                        <div class="mb-3"><label class="form-label" for="p-desc">Description</label><textarea class="form-control" id="p-desc" rows="3"></textarea></div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-dark">Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== MODAL THÊM / SỬA BÀI VIẾT ===== -->
+    <div class="modal fade" id="postModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <form id="post-form">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="post-modal-title">Blog post</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div id="post-msg"></div>
+                        <input type="hidden" id="b-id">
+                        <div class="mb-3"><label class="form-label" for="b-title">Title</label><input class="form-control" id="b-title"></div>
+                        <div class="mb-3"><label class="form-label" for="b-content">Content (blank line = new paragraph)</label><textarea class="form-control" id="b-content" rows="8"></textarea></div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-dark">Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- BOOTSTRAP: JS (cần cho tab và modal) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/db.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>
